@@ -1,21 +1,20 @@
 {
-  "name": "samudera-kepri-factseal-relayer",
+  "name": "samudera-kepri-fact-seal",
   "version": "1.0.0",
   "private": true,
-  "description": "Relayer API Node.js + Express untuk mencatat hash artikel WordPress Samudera Kepri ke Smart Contract FactSeal (Ethereum Sepolia)",
-  "type": "module",
+  "description": "Samudera Kepri FactSeal & Coin (MSK) static web portal and blockchain explorer",
   "main": "server.js",
-  "engines": {
-    "node": ">=20.0.0"
-  },
   "scripts": {
+    "dev": "node server.js",
     "start": "node server.js",
-    "check": "node --check server.js"
+    "build": "node --check server.js",
+    "lint": "node --check server.js"
   },
   "dependencies": {
-    "cors": "^2.8.5",
-    "dotenv": "^16.4.7",
-    "ethers": "^6.13.5",
-    "express": "^4.21.2"
+    "express": "^4.21.2",
+    "ws": "8.23.2"
+  },
+  "overrides": {
+    "ws": "8.23.2"
   }
 }
