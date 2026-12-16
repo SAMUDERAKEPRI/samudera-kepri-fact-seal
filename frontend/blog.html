@@ -1001,18 +1001,14 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/ethers@6.13.2/dist/ethers.umd.min.js"></script>
+  <script src="./sk-config.js"></script>
   <script src="./sk-bokeh-motion.js" defer></script>
   <script src="./sk-footer.js" defer></script>
   <script>
     (function () {
-      const FACT_SEAL_ADDR = "0xbAED3a7fb42736d6597145FAE88b3c9a00d5a033";
-      const RPC_URLS = [
-        "https://rpc.sepolia.org",
-        "https://ethereum-sepolia-rpc.publicnode.com"
-      ];
-      const FACT_SEAL_ABI = [
-        "function verifyFact(bytes32 contentHash) view returns (bool exists, bool isValid, string referenceUri, string category, address verifier, uint64 timestamp, string revokeReason)"
-      ];
+      const cfg = window.SK_CONFIG;
+      const FACT_SEAL_ADDR = cfg.FACTSEAL_CONTRACT_ADDRESS;
+      const FACT_SEAL_ABI = cfg.ABIS.FACT_SEAL;
 
       const POSTS = [
         {
@@ -1151,29 +1147,8 @@
       let currentLang = "id";
       let activeCat = "all";
       let searchQuery = "";
-      let cachedProvider = null;
-
-      function esc(str) {
-        return String(str || "")
-          .replace(/&/g, "&amp;")
-          .replace(/</g, "&lt;")
-          .replace(/>/g, "&gt;")
-          .replace(/"/g, "&quot;");
-      }
-
-      async function getProvider() {
-        if (cachedProvider) return cachedProvider;
-        if (!window.ethers) return null;
-        for (const url of RPC_URLS) {
-          try {
-            const p = new window.ethers.JsonRpcProvider(url);
-            await p.getBlockNumber();
-            cachedProvider = p;
-            return p;
-          } catch (e) {}
-        }
-        return null;
-      }
+      const esc = cfg.esc;
+      const getProvider = () => cfg.getProvider();
 
       function renderPosts() {
         const container = document.getElementById("sk-blog-list");

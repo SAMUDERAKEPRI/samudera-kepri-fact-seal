@@ -4,8 +4,8 @@ import { ethers } from "ethers";
 const FACTSEAL_CONTRACT_ADDRESS = "0xbAED3a7fb42736d6597145FAE88b3c9a00d5a033";
 const SEPOLIA_CHAIN_ID = 11155111;
 const SEPOLIA_RPC_URLS = [
-  "https://rpc.sepolia.org",
   "https://ethereum-sepolia-rpc.publicnode.com",
+  "https://rpc.sepolia.org",
   "https://1rpc.io/sepolia"
 ];
 const FALLBACK_LOGO_PRIMARY = "/assets/aistudio/con_samuderakepri_aaafc179.png";

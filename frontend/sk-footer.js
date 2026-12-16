@@ -127,6 +127,7 @@
             '<div class="sk-footer-col">' +
               '<h4>' + t.ft_col_net + '</h4>' +
               '<ul class="sk-footer-list">' +
+                '<li><a href="https://hub-samuderakepri.web.app/" target="_blank" rel="noopener noreferrer">Global Hub (Web3) &nearr;</a></li>' +
                 '<li><a href="https://www.samuderakepri.co.id/" target="_blank" rel="noopener noreferrer">samuderakepri.co.id &nearr;</a></li>' +
                 '<li><a href="https://sepolia.etherscan.io/address/0xbAED3a7fb42736d6597145FAE88b3c9a00d5a033" target="_blank" rel="noopener noreferrer">FactSeal Etherscan &nearr;</a></li>' +
                 '<li><a href="https://sepolia.etherscan.io/token/0x0DeF176EF6Bb5Ec6F7F398C367FdA58e9A522a1d" target="_blank" rel="noopener noreferrer">Token MSK Etherscan &nearr;</a></li>' +

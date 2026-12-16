@@ -977,7 +977,7 @@
       }
       .sk-hero,
       .sk-section,
-      .sk-card {
+      .sk-pillar {
         padding: 18px 14px;
       }
       .sk-hero-btns {
@@ -1227,7 +1227,7 @@
             <strong>DEVELOPERS · Whitepaper.pdf</strong>
             <span data-i18n="d_wp_d">Dokumen whitepaper dwibahasa (Bahasa Inggris di kiri &amp; Indonesia di kanan).</span>
           </div>
-          <a href="./frontend/whitepaper.pdf" target="_blank" rel="noopener noreferrer" data-i18n="open_pdf">Buka PDF &nearr;</a>
+          <a href="./frontend/Whitepaper.pdf" target="_blank" rel="noopener noreferrer" data-i18n="open_pdf">Buka PDF &nearr;</a>
         </div>
 
         <div class="sk-dir-item">
@@ -1244,6 +1244,14 @@
             <span data-i18n="d_abuse_d">Formulir pelaporan penyalahgunaan tautan, ketidaksesuaian arsip, atau isu keamanan.</span>
           </div>
           <a href="./frontend/report-abuse.html" data-i18n="go_link">Buka Halaman &rarr;</a>
+        </div>
+
+        <div class="sk-dir-item">
+          <div>
+            <strong data-i18n="d_hub_t">Global Ecosystem Hub (Web3)</strong>
+            <span data-i18n="d_hub_d">Portal ekosistem mitra PT Media Samudera Kepri dengan galeri sertifikat FactSeal &amp; Web3 Hub.</span>
+          </div>
+          <a href="https://hub-samuderakepri.web.app/" target="_blank" rel="noopener noreferrer" data-i18n="open_hub">Buka Global Hub &nearr;</a>
         </div>
       </div>
     </section>
@@ -1306,6 +1314,7 @@
         <div class="sk-footer-col">
           <h4 data-i18n="ft_col_net">Jaringan &amp; Portal</h4>
           <ul class="sk-footer-list">
+            <li><a href="https://hub-samuderakepri.web.app/" target="_blank" rel="noopener noreferrer">Global Hub (Web3) &nearr;</a></li>
             <li><a href="https://www.samuderakepri.co.id/" target="_blank" rel="noopener noreferrer">samuderakepri.co.id &nearr;</a></li>
             <li><a href="https://sepolia.etherscan.io/address/0xbAED3a7fb42736d6597145FAE88b3c9a00d5a033" target="_blank" rel="noopener noreferrer">FactSeal Etherscan &nearr;</a></li>
             <li><a href="https://sepolia.etherscan.io/token/0x0DeF176EF6Bb5Ec6F7F398C367FdA58e9A522a1d" target="_blank" rel="noopener noreferrer">Token MSK Etherscan &nearr;</a></li>
@@ -1338,8 +1347,10 @@
   </footer>
 
   <script src="https://cdn.jsdelivr.net/npm/ethers@6.13.2/dist/ethers.umd.min.js"></script>
+  <script src="./frontend/sk-config.js"></script>
   <script>
     (function () {
+      const cfg = window.SK_CONFIG;
       const I18N = {
         id: {
           nav_home: "BERANDA",
@@ -1389,8 +1400,11 @@
           d_wp_d: "Dokumen whitepaper dwibahasa (Bahasa Inggris di kiri & Indonesia di kanan).",
           d_faucet_d: "Pemeriksa saldo Sepolia ETH & MSK serta rujukan faucet lingkungan uji.",
           d_abuse_d: "Formulir pelaporan penyalahgunaan tautan, ketidaksesuaian arsip, atau isu keamanan.",
+          d_hub_t: "Global Ecosystem Hub (Web3)",
+          d_hub_d: "Portal ekosistem mitra PT Media Samudera Kepri dengan galeri sertifikat FactSeal & Web3 Hub.",
           go_link: "Buka Halaman →",
           open_pdf: "Buka PDF ↗",
+          open_hub: "Buka Global Hub ↗",
           k_kicker: "PARAMETER KONTRAK & MIGRASI",
           k_title: "Alamat Kontrak Aktif (Tahap Persiapan ETH)",
           t_net: "Jaringan Uji Saat Ini",
@@ -1458,8 +1472,11 @@
           d_wp_d: "Bilingual whitepaper PDF (English on the left & Indonesian on the right).",
           d_faucet_d: "Sepolia ETH & MSK balance checker and testnet faucet references.",
           d_abuse_d: "Form to report link abuse, archive discrepancies, or safety issues.",
+          d_hub_t: "Global Ecosystem Hub (Web3)",
+          d_hub_d: "Partner Web3 portal for PT Media Samudera Kepri featuring the FactSeal certificate gallery & hub.",
           go_link: "Open Page →",
           open_pdf: "Open PDF ↗",
+          open_hub: "Open Global Hub ↗",
           k_kicker: "CONTRACT & MIGRATION PARAMETERS",
           k_title: "Active Contract Addresses (ETH Prep Stage)",
           t_net: "Current Test Network",
@@ -1533,26 +1550,28 @@
       try { savedLang = localStorage.getItem("sk_lang") || "id"; } catch (e) {}
       applyLang(savedLang);
 
-      const RPC_URLS = ["https://rpc.sepolia.org", "https://ethereum-sepolia-rpc.publicnode.com"];
-      const FACT_SEAL_ADDR = "0xbAED3a7fb42736d6597145FAE88b3c9a00d5a033";
-
       async function loadMetrics() {
-        if (!window.ethers) return;
-        for (const url of RPC_URLS) {
-          try {
-            const provider = new window.ethers.JsonRpcProvider(url);
-            const block = await provider.getBlockNumber();
-            document.getElementById("sk-idx-block").textContent = "#" + block.toLocaleString("id-ID");
-
-            const seal = new window.ethers.Contract(
-              FACT_SEAL_ADDR,
-              ["function totalSealed() view returns (uint256)"],
-              provider
-            );
-            const total = await seal.totalSealed();
-            document.getElementById("sk-idx-sealed").textContent = total.toString();
-            break;
-          } catch (e) {}
+        const blockEl = document.getElementById("sk-idx-block");
+        const sealedEl = document.getElementById("sk-idx-sealed");
+        if (!window.ethers || !cfg) return;
+        const provider = await cfg.getProvider();
+        if (!provider) {
+          if (blockEl) blockEl.textContent = "Sepolia Active";
+          if (sealedEl) sealedEl.textContent = "Tersedia";
+          return;
+        }
+        try {
+          const block = await provider.getBlockNumber();
+          if (blockEl) blockEl.textContent = "#" + block.toLocaleString("id-ID");
+        } catch (e) {
+          if (blockEl) blockEl.textContent = "Sepolia Active";
+        }
+        try {
+          const seal = cfg.getFactSealContract(provider);
+          const total = await seal.totalSealed();
+          if (sealedEl) sealedEl.textContent = total.toString();
+        } catch (e) {
+          if (sealedEl) sealedEl.textContent = "Tersedia";
         }
       }
 

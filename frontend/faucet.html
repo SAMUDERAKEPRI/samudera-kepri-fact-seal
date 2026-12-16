@@ -899,7 +899,7 @@
         font-size: 11px;
       }
       .sk-hero,
-      .sk-panel,
+      .sk-section,
       .sk-subcard {
         padding: 18px 14px;
       }
@@ -1102,6 +1102,7 @@
         <div class="sk-footer-col">
           <h4 data-i18n="ft_col_net">Jaringan &amp; Portal</h4>
           <ul class="sk-footer-list">
+            <li><a href="https://hub-samuderakepri.web.app/" target="_blank" rel="noopener noreferrer">Global Hub (Web3) &nearr;</a></li>
             <li><a href="https://www.samuderakepri.co.id/" target="_blank" rel="noopener noreferrer">samuderakepri.co.id &nearr;</a></li>
             <li><a href="https://sepolia.etherscan.io/address/0xbAED3a7fb42736d6597145FAE88b3c9a00d5a033" target="_blank" rel="noopener noreferrer">FactSeal Etherscan &nearr;</a></li>
             <li><a href="https://sepolia.etherscan.io/token/0x0DeF176EF6Bb5Ec6F7F398C367FdA58e9A522a1d" target="_blank" rel="noopener noreferrer">Token MSK Etherscan &nearr;</a></li>
@@ -1134,8 +1135,10 @@
   </footer>
 
   <script src="https://cdn.jsdelivr.net/npm/ethers@6.13.2/dist/ethers.umd.min.js"></script>
+  <script src="./sk-config.js"></script>
   <script>
     (function () {
+      const cfg = window.SK_CONFIG;
       const I18N = {
         id: {
           nav_home: "BERANDA",
@@ -1261,36 +1264,10 @@
       try { savedLang = localStorage.getItem("sk_lang") || "id"; } catch (e) {}
       applyLang(savedLang);
 
-      const RPC_URLS = [
-        "https://rpc.sepolia.org",
-        "https://ethereum-sepolia-rpc.publicnode.com"
-      ];
-      const MSK_TOKEN_ADDR = "0x0DeF176EF6Bb5Ec6F7F398C367FdA58e9A522a1d";
-      const ERC20_ABI = [
-        "function symbol() view returns (string)",
-        "function decimals() view returns (uint8)",
-        "function balanceOf(address account) view returns (uint256)"
-      ];
-
-      function esc(str) {
-        return String(str || "")
-          .replace(/&/g, "&amp;")
-          .replace(/</g, "&lt;")
-          .replace(/>/g, "&gt;")
-          .replace(/"/g, "&quot;");
-      }
-
-      async function getProvider() {
-        if (!window.ethers) return null;
-        for (const url of RPC_URLS) {
-          try {
-            const p = new window.ethers.JsonRpcProvider(url);
-            await p.getBlockNumber();
-            return p;
-          } catch (e) {}
-        }
-        return null;
-      }
+      const MSK_TOKEN_ADDR = cfg.MSK_TOKEN_ADDRESS;
+      const ERC20_ABI = cfg.ABIS.MSK;
+      const esc = cfg.esc;
+      const getProvider = () => cfg.getProvider();
 
       async function checkBalance() {
         const rawAddr = document.getElementById("sk-faucet-addr").value.trim();
