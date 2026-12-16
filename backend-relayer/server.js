@@ -8,14 +8,14 @@ dotenv.config();
 
 const rawPort = Number.parseInt(process.env.PORT || "3000", 10);
 const PORT = Number.isFinite(rawPort) && rawPort > 0 ? rawPort : 3000;
-const SEPOLIA_CHAIN_ID = 11155111n;
+const SEPOLIA_CHAIN_ID = BigInt(process.env.CHAIN_ID || "11155111");
 const DEFAULT_CONTRACT_ADDRESS = "0xbAED3a7fb42736d6597145FAE88b3c9a00d5a033";
 const EXPECTED_PRIMARY_VERIFIER = "0x7f8684CE32BC602D01B431c1f064f3838dF580eF";
 const DEFAULT_EXPLORER_TX_BASE = "https://sepolia.etherscan.io/tx/";
 const DEFAULT_SITE_URL = "https://www.samuderakepri.co.id/";
 
 const RELAYER_API_TOKEN = (process.env.RELAYER_API_TOKEN || "").trim();
-const SEPOLIA_RPC_URL = (process.env.SEPOLIA_RPC_URL || "https://rpc.sepolia.org").trim();
+const SEPOLIA_RPC_URL = (process.env.RPC_URL || process.env.SEPOLIA_RPC_URL || "https://rpc.sepolia.org").trim();
 const VERIFIER_PRIVATE_KEY = (process.env.VERIFIER_PRIVATE_KEY || "").trim();
 const FACTSEAL_CONTRACT_ADDRESS = (
   process.env.FACTSEAL_CONTRACT_ADDRESS || DEFAULT_CONTRACT_ADDRESS
@@ -268,6 +268,103 @@ app.get("/", (_req, res) => {
 
 app.get("/health", (_req, res) => {
   res.json(buildHealthPayload());
+});
+
+function getReadOnlyContract() {
+  if (!ethers.isAddress(FACTSEAL_CONTRACT_ADDRESS)) {
+    throw Object.assign(new Error("FACTSEAL_CONTRACT_ADDRESS tidak valid."), { statusCode: 500 });
+  }
+  const provider = new ethers.JsonRpcProvider(SEPOLIA_RPC_URL, Number(SEPOLIA_CHAIN_ID), {
+    staticNetwork: true
+  });
+  return {
+    provider,
+    contract: new ethers.Contract(FACTSEAL_CONTRACT_ADDRESS, FACTSEAL_ABI, provider)
+  };
+}
+
+app.get("/factseal/stats", async (_req, res) => {
+  try {
+    const { contract } = getReadOnlyContract();
+    const total = await contract.totalSealed();
+    return res.json({
+      success: true,
+      totalSealed: Number(total),
+      contractAddress: FACTSEAL_CONTRACT_ADDRESS,
+      chainId: Number(SEPOLIA_CHAIN_ID)
+    });
+  } catch (error) {
+    return res.status(500).json({
+      success: false,
+      error: extractSafeErrorMessage(error)
+    });
+  }
+});
+
+app.get("/factseal/verify", async (req, res) => {
+  try {
+    const { hash, postId, title, url, publishedAt } = req.query || {};
+
+    let targetHash = null;
+    if (isValidBytes32(hash)) {
+      targetHash = String(hash).toLowerCase();
+    } else if (typeof url === "string" && typeof title === "string" && url.trim() && title.trim()) {
+      targetHash = computeCanonicalContentHash({
+        postId,
+        title: title.trim(),
+        url: url.trim(),
+        publishedAt
+      });
+    } else {
+      return res.status(400).json({
+        success: false,
+        error: "Sertakan parameter 'hash' (0x... 64 hex) atau kombinasi 'title' dan 'url'."
+      });
+    }
+
+    const { contract } = getReadOnlyContract();
+    const result = await contract.verifyFact(targetHash);
+
+    if (!result || !result.exists) {
+      return res.status(200).json({
+        success: true,
+        exists: false,
+        isValid: false,
+        contentHash: targetHash
+      });
+    }
+
+    let txHash = null;
+    try {
+      const logs = await contract.queryFilter(contract.filters.FactSealed(targetHash), -50000);
+      if (logs.length > 0) {
+        txHash = logs[logs.length - 1].transactionHash;
+      }
+    } catch {
+      txHash = null;
+    }
+
+    return res.status(200).json({
+      success: true,
+      exists: true,
+      isValid: Boolean(result.isValid),
+      contentHash: targetHash,
+      referenceUri: result.referenceUri,
+      category: result.category,
+      verifier: result.verifier,
+      sealedAt: Number(result.timestamp) > 0
+        ? new Date(Number(result.timestamp) * 1000).toISOString()
+        : null,
+      revokeReason: result.revokeReason || null,
+      txHash,
+      explorerUrl: txHash ? `${EXPLORER_TX_BASE_URL}${txHash}` : null
+    });
+  } catch (error) {
+    return res.status(500).json({
+      success: false,
+      error: extractSafeErrorMessage(error)
+    });
+  }
 });
 
 app.post("/factseal/seal", requireBearerAuth, async (req, res) => {
