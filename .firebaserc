@@ -1,0 +1,14 @@
+{
+  "projects": {
+    "default": "com-samuderakepri"
+  },
+  "targets": {
+    "com-samuderakepri": {
+      "hosting": {
+        "factseal": [
+          "factseal-samuderakepri"
+        ]
+      }
+    }
+  }
+}
