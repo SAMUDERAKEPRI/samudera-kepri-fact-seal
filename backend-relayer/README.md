@@ -37,8 +37,11 @@ Pada bagian **Environment Variables** di halaman konfigurasi Node.js Hostinger, 
 | `FACTSEAL_CONTRACT_ADDRESS` | `0xbAED3a7fb42736d6597145FAE88b3c9a00d5a033` |
 | `ALLOWED_ORIGIN` | `https://www.samuderakepri.co.id` |
 | `EXPLORER_TX_BASE_URL` | `https://sepolia.etherscan.io/tx/` |
+| `FACTSEAL_NFT_CONTRACT` | *(Opsional)* Alamat kontrak `FactSealSBT` (ERC-5192) di Sepolia untuk mencetak Sertifikat NFT otomatis saat `mintNft: true`. |
+| `PINATA_JWT` | *(Opsional)* JWT API Pinata untuk mengunggah gambar PNG Sertifikat (1000x1250 px) dan metadata JSON ke IPFS. |
+| `IPFS_GATEWAY_BASE_URL` | *(Opsional)* URL gateway IPFS publik, default `https://gateway.pinata.cloud/ipfs/`. |
 
-> **Catatan Keamanan Penting**: Jangan pernah menuliskan `VERIFIER_PRIVATE_KEY` atau `RELAYER_API_TOKEN` ke dalam kode sumber, commit GitHub, ataupun file `.env.example`.
+> **Catatan Keamanan Penting**: Jangan pernah menuliskan `VERIFIER_PRIVATE_KEY`, `PINATA_JWT`, atau `RELAYER_API_TOKEN` ke dalam kode sumber, commit GitHub, ataupun file `.env.example`. Jika `FACTSEAL_NFT_CONTRACT` atau `PINATA_JWT` belum diisi, endpoint `POST /factseal/seal` tetap mencatat segel FactSeal seperti biasa tanpa menggagalkan proses terbit WordPress.
 
 ### 4. Instalasi Dependensi & Pengujian
 Setelah menyimpan Environment Variables dan menjalankan **Build / Restart** di hPanel Hostinger:
@@ -52,6 +55,12 @@ Setelah menyimpan Environment Variables dan menjalankan **Build / Restart** di h
        "postId": "101",
        "title": "Uji Verifikasi FactSeal Samudera Kepri",
        "url": "https://www.samuderakepri.co.id/uji-factseal/",
-       "publishedAt": "2026-11-25T10:00:00Z"
+       "publishedAt": "2026-11-25T10:00:00Z",
+       "category": "Investigasi",
+       "summary": "Ringkasan laporan jurnalistik Samudera Kepri yang disegel pada Ethereum Sepolia.",
+       "featuredImage": "https://www.samuderakepri.co.id/wp-content/uploads/contoh.jpg",
+       "author": "Redaksi Samudera Kepri",
+       "mintNft": true
      }'
    ```
+
