@@ -8,15 +8,25 @@ import dotenv from "dotenv";
 import express from "express";
 import cors from "cors";
 import { ethers } from "ethers";
-import sharp from "sharp";
 
 dotenv.config();
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-const rawPort = Number.parseInt(process.env.PORT || "3000", 10);
-const PORT = Number.isFinite(rawPort) && rawPort > 0 ? rawPort : 3000;
+function resolveListenTarget(rawEnvPort) {
+  if (typeof rawEnvPort !== "string" || !rawEnvPort.trim()) {
+    return 3000;
+  }
+  const trimmed = rawEnvPort.trim();
+  if (/^\d+$/.test(trimmed)) {
+    const numeric = Number.parseInt(trimmed, 10);
+    return Number.isSafeInteger(numeric) && numeric >= 0 && numeric <= 65535 ? numeric : 3000;
+  }
+  return trimmed;
+}
+
+const PORT = resolveListenTarget(process.env.PORT);
 const SEPOLIA_CHAIN_ID = BigInt(process.env.CHAIN_ID || "11155111");
 const DEFAULT_CONTRACT_ADDRESS = "0xbAED3a7fb42736d6597145FAE88b3c9a00d5a033";
 const EXPECTED_PRIMARY_VERIFIER = "0x7f8684CE32BC602D01B431c1f064f3838dF580eF";
@@ -499,8 +509,32 @@ async function loadFallbackEmblemBuffer() {
   return null;
 }
 
+let cachedSharpPromise = null;
+
+async function getSharp() {
+  if (!cachedSharpPromise) {
+    cachedSharpPromise = import("sharp")
+      .then((mod) => {
+        const sharpFn = mod?.default || mod;
+        if (typeof sharpFn !== "function") {
+          throw new Error("Modul sharp tidak mengekspor fungsi renderer yang valid.");
+        }
+        return sharpFn;
+      })
+      .catch((err) => {
+        cachedSharpPromise = null;
+        throw new Error(
+          `Modul native sharp gagal dimuat (${err?.message || "UNKNOWN"}).`
+        );
+      });
+  }
+  return cachedSharpPromise;
+}
+
 async function formatPhotoBoxBuffer(imageBuffer) {
-  const resized = await sharp(imageBuffer)
+  const sharpLib = await getSharp();
+
+  const resized = await sharpLib(imageBuffer)
     .rotate()
     .resize(PHOTO_WIDTH, PHOTO_HEIGHT, { fit: "cover", position: "centre" })
     .ensureAlpha()
@@ -525,12 +559,12 @@ async function formatPhotoBoxBuffer(imageBuffer) {
     </svg>
   `;
 
-  const rounded = await sharp(resized)
+  const rounded = await sharpLib(resized)
     .composite([{ input: Buffer.from(maskAndOverlaySvg), blend: "dest-in" }])
     .png()
     .toBuffer();
 
-  return await sharp(rounded)
+  return await sharpLib(rounded)
     .composite([{ input: Buffer.from(fadeOverlaySvg), blend: "over" }])
     .png()
     .toBuffer();
@@ -676,6 +710,7 @@ export async function renderFactSealCertificatePng({
     </svg>
   `;
 
+  const sharpLib = await getSharp();
   const photoBuffer = await fetchSafeFeaturedImageBuffer(featuredImage);
   const compositeLayers = [];
   if (photoBuffer) {
@@ -683,7 +718,7 @@ export async function renderFactSealCertificatePng({
   }
   compositeLayers.push({ input: Buffer.from(photoForegroundSvg), left: 0, top: 0 });
 
-  return await sharp(Buffer.from(baseSvg))
+  return await sharpLib(Buffer.from(baseSvg))
     .composite(compositeLayers)
     .png({ compressionLevel: 9 })
     .toBuffer();
@@ -1241,15 +1276,10 @@ app.use((_req, res) => {
   res.status(404).json({ success: false, error: "Endpoint tidak ditemukan." });
 });
 
-export { app };
+const server = app.listen(PORT, () => {
+  console.log(
+    `Samudera Kepri FactSeal Relayer aktif pada port ${PORT} (Contract: ${FACTSEAL_CONTRACT_ADDRESS})`
+  );
+});
 
-const isDirectExecution =
-  process.argv[1] && path.resolve(process.argv[1]) === path.resolve(__filename);
-
-if (isDirectExecution) {
-  app.listen(PORT, () => {
-    console.log(
-      `Samudera Kepri FactSeal Relayer aktif pada port ${PORT} (Contract: ${FACTSEAL_CONTRACT_ADDRESS})`
-    );
-  });
-}
+export { app, server };
