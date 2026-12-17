@@ -6,17 +6,18 @@
   "type": "module",
   "main": "server.js",
   "engines": {
-    "node": ">=20.0.0"
+    "node": ">=20.9.0"
   },
   "scripts": {
     "start": "node server.js",
-    "check": "node --check server.js"
+    "check": "node --check server.js && node --check smessagingPush.js"
   },
   "dependencies": {
     "cors": "^2.8.5",
     "dotenv": "^16.4.7",
     "ethers": "^6.13.5",
     "express": "^4.21.2",
+    "firebase-admin": "^13.0.0",
     "sharp": "^0.35.6",
     "ws": "8.23.2"
   },

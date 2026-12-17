@@ -8,6 +8,7 @@ import dotenv from "dotenv";
 import express from "express";
 import cors from "cors";
 import { ethers } from "ethers";
+import { isFirebaseAdminConfigured, registerSmessagingPushRoutes } from "./smessagingPush.js";
 
 dotenv.config();
 
@@ -115,6 +116,7 @@ app.use(
 );
 
 app.use(express.json({ limit: "256kb" }));
+registerSmessagingPushRoutes(app);
 
 function ensureTrailingSlash(value, fallback = DEFAULT_EXPLORER_TX_BASE) {
   if (!value) return fallback;
@@ -124,7 +126,14 @@ function ensureTrailingSlash(value, fallback = DEFAULT_EXPLORER_TX_BASE) {
 function buildAllowedOrigins(envOrigins) {
   const defaults = [
     "https://www.samuderakepri.co.id",
-    "https://samuderakepri.co.id"
+    "https://samuderakepri.co.id",
+    "https://hub.samuderakepri.co.id",
+    "https://hub-samuderakepri.web.app",
+    "https://app.smessaging.web.id",
+    "https://smessaging.web.id",
+    "https://com-samuderakepri.web.app",
+    "https://localhost",
+    "capacitor://localhost"
   ];
   if (!envOrigins) return defaults;
   const parsed = envOrigins
@@ -1006,6 +1015,7 @@ function buildHealthPayload() {
       ? signerAddress.toLowerCase() === EXPECTED_PRIMARY_VERIFIER.toLowerCase()
       : false,
     apiTokenConfigured: !isPlaceholderSecret(RELAYER_API_TOKEN),
+    firebasePushConfigured: isFirebaseAdminConfigured(),
     timestamp: new Date().toISOString()
   };
 }

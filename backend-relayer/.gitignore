@@ -1,7 +1,10 @@
 # Environment secrets (JANGAN pernah commit .env ke GitHub)
 .env
-.env.local
-.env.*.local
+.env.*
+!.env.example
+
+# Firebase Admin Service Account private keys (JANGAN pernah commit ke GitHub)
+*firebase-adminsdk*.json
 
 # Dependencies
 node_modules/
